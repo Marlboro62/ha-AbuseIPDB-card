@@ -1,6 +1,59 @@
-{"config": {"step": {
- "user": {"title": "Connexion à AbuseIPDB", "description": "Créez une clé gratuite sur {url}. Les adresses vérifiées sont envoyées à AbuseIPDB, jamais les adresses locales.", "data": {"api_key": "Clé API", "daily": "Vérifications automatiques par jour"}, "data_description": {"daily": "Plafond pour les échecs de connexion et les adresses bannies par Home Assistant (0 pour désactiver)"}},
- "reauth_confirm": {"title": "Nouvelle clé AbuseIPDB", "data": {"api_key": "Clé API"}}},
- "error": {"invalid_auth": "Clé refusée", "cannot_connect": "AbuseIPDB injoignable"},
- "abort": {"already_configured": "Déjà configuré", "reauth_successful": "Clé mise à jour"}},
- "services": {"check_ip": {"name": "Vérifier une adresse IP", "description": "Demande à AbuseIPDB la réputation d’une adresse publique.", "fields": {"ip": {"name": "Adresse IP", "description": "Adresse IPv4 ou IPv6 publique."}, "refresh": {"name": "Forcer", "description": "Redemande le verdict même s’il date de moins de 24 heures."}}}}}
+{
+ "config": {
+  "step": {
+   "user": {
+    "title": "Connexion à AbuseIPDB",
+    "description": "Créez une clé gratuite sur {url}. Les adresses vérifiées sont envoyées à AbuseIPDB, jamais les adresses locales.",
+    "data": {
+     "api_key": "Clé API",
+     "daily": "Vérifications automatiques par jour"
+    },
+    "data_description": {
+     "daily": "Plafond pour les échecs de connexion et les adresses bannies par Home Assistant (0 pour désactiver)"
+    }
+   },
+   "reauth_confirm": {
+    "title": "Nouvelle clé AbuseIPDB",
+    "data": {
+     "api_key": "Clé API"
+    }
+   },
+   "reconfigure": {
+    "title": "Réglages AbuseIPDB",
+    "data": {
+     "api_key": "Clé API",
+     "daily": "Vérifications automatiques par jour"
+    },
+    "data_description": {
+     "api_key": "Laisser vide pour garder l’actuelle",
+     "daily": "0 pour désactiver les envois automatiques"
+    }
+   }
+  },
+  "error": {
+   "invalid_auth": "Clé refusée",
+   "cannot_connect": "AbuseIPDB injoignable"
+  },
+  "abort": {
+   "already_configured": "Déjà configuré",
+   "reauth_successful": "Clé mise à jour",
+   "reconfigure_successful": "Réglages enregistrés"
+  }
+ },
+ "services": {
+  "check_ip": {
+   "name": "Vérifier une adresse IP",
+   "description": "Demande à AbuseIPDB la réputation d’une adresse publique.",
+   "fields": {
+    "ip": {
+     "name": "Adresse IP",
+     "description": "Adresse IPv4 ou IPv6 publique."
+    },
+    "refresh": {
+     "name": "Forcer",
+     "description": "Redemande le verdict même s’il date de moins de 24 heures."
+    }
+   }
+  }
+ }
+}

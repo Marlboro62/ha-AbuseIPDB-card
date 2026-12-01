@@ -179,6 +179,35 @@ async def test_flow_errors(hass, aioclient_mock, status, expected):
     assert result["errors"] == {"base": expected}
 
 
+async def test_reconfigure(hass, aioclient_mock):
+    api(aioclient_mock)
+    entry = await setup(hass)
+    flow = await entry.start_reconfigure_flow(hass)
+    result = await hass.config_entries.flow.async_configure(flow["flow_id"], {"daily": 0})
+    await hass.async_block_till_done()
+    assert result["reason"] == "reconfigure_successful"
+    assert dict(entry.data) == {"api_key": "cle-test", "daily": 0}  # clé conservée
+    assert aioclient_mock.call_count == 0
+    await login(hass, "8.8.8.8")
+    assert aioclient_mock.call_count == 0  # 0 désactive les envois automatiques
+
+    flow = await entry.start_reconfigure_flow(hass)
+    await hass.config_entries.flow.async_configure(
+        flow["flow_id"], {"api_key": " nouvelle ", "daily": 5})
+    await hass.async_block_till_done()
+    assert dict(entry.data) == {"api_key": "nouvelle", "daily": 5}
+
+
+async def test_reconfigure_bad_key(hass, aioclient_mock):
+    api(aioclient_mock, status=401)
+    entry = await setup(hass)
+    flow = await entry.start_reconfigure_flow(hass)
+    result = await hass.config_entries.flow.async_configure(
+        flow["flow_id"], {"api_key": "fausse", "daily": 5})
+    assert result["errors"] == {"base": "invalid_auth"}
+    assert dict(entry.data) == DATA
+
+
 async def test_flow_ok(hass, aioclient_mock):
     api(aioclient_mock)
     flow = await hass.config_entries.flow.async_init("abuseipdb_radar", context={"source": "user"})

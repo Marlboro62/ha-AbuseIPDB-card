@@ -32,6 +32,8 @@ title: Réputation IP   # facultatif
 max: 8                 # adresses listées, facultatif
 ```
 
+Pour changer la clé ou le plafond : AbuseIPDB Radar → ⋮ → Reconfigurer.
+
 ## Verdicts
 
 | Score AbuseIPDB | Verdict |

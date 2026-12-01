@@ -53,6 +53,29 @@ class RadarConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             }),
         )
 
+    async def async_step_reconfigure(self, user_input=None):
+        """Plafond et clé ; une clé laissée vide est conservée."""
+        entry = self._get_reconfigure_entry()
+        errors = {}
+        if user_input is not None:
+            key = user_input.get(CONF_API_KEY, "").strip()
+            updates = {CONF_DAILY: user_input[CONF_DAILY]}
+            if key:
+                updates[CONF_API_KEY] = key
+                errors = await self._check(key)
+            if not errors:
+                return self.async_update_reload_and_abort(entry, data_updates=updates)
+        known = user_input or entry.data
+        return self.async_show_form(
+            step_id="reconfigure",
+            errors=errors,
+            data_schema=vol.Schema({
+                vol.Optional(CONF_API_KEY): SECRET,
+                vol.Required(CONF_DAILY, default=known.get(CONF_DAILY, DEFAULT_DAILY)):
+                    vol.All(vol.Coerce(int), vol.Range(min=0, max=1000)),
+            }),
+        )
+
     async def async_step_reauth(self, entry_data):
         return await self.async_step_reauth_confirm()
 
