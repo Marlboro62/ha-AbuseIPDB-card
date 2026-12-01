@@ -78,7 +78,12 @@ async def async_setup_entry(hass, entry) -> bool:
             if key not in notifications:
                 continue
             address = ip_from_notification(key, notifications[key]["message"])
-            if address:
+            if key == "ip-ban":
+                # Le fichier vient d'être complété par Home Assistant.
+                entry.async_create_background_task(
+                    hass, coordinator.async_request_refresh(), f"{DOMAIN} relecture"
+                )
+            elif address:
                 entry.async_create_background_task(
                     hass, coordinator.async_auto(address), f"{DOMAIN} {address}"
                 )

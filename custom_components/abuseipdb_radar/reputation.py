@@ -1,6 +1,7 @@
 """Adresses, verdicts et messages (sans dépendance à Home Assistant)."""
 from __future__ import annotations
 
+from datetime import datetime, timezone
 import ipaddress
 import re
 
@@ -20,6 +21,35 @@ def public_ip(text: str) -> str:
     if not address.is_global or address.is_multicast:
         raise ValueError("adresse non publique")
     return str(address)
+
+
+def parse_bans(data) -> dict[str, dict]:
+    """Contenu de ip_bans.yaml : {adresse: {"date": ISO UTC ou None, "locale": bool}}."""
+    bans: dict[str, dict] = {}
+    for key, info in (data.items() if isinstance(data, dict) else ()):
+        try:
+            address = str(ipaddress.ip_address(str(key).strip()))
+        except ValueError:
+            continue
+        try:
+            address, local = public_ip(address), False
+        except ValueError:
+            local = True
+        date = info.get("banned_at") if isinstance(info, dict) else None
+        try:
+            if isinstance(date, str):
+                date = datetime.fromisoformat(date.replace("Z", "+00:00"))
+            if not isinstance(date, datetime):
+                date = None
+            elif date.tzinfo is None:
+                date = date.replace(tzinfo=timezone.utc)
+        except ValueError:
+            date = None
+        bans[address] = {
+            "date": date.astimezone(timezone.utc).isoformat() if date else None,
+            "locale": local,
+        }
+    return bans
 
 
 def ip_from_notification(notification_id: str, message: str) -> str | None:

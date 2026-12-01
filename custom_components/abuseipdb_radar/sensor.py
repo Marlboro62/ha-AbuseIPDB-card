@@ -11,6 +11,7 @@ SENSORS = {
     "adresses": ("Adresses", "mdi:radar", lambda d: d["total"]),
     "malveillantes": ("Malveillantes", "mdi:skull", lambda d: d["categories"]["malveillante"]),
     "suspectes": ("Suspectes", "mdi:alert", lambda d: d["categories"]["suspecte"]),
+    "bannies": ("IP bannies par HA", "mdi:shield-lock", lambda d: d["bannies"]),
     "quota": ("Quota restant", "mdi:counter", lambda d: d["quota"]),
 }
 
@@ -44,5 +45,6 @@ class RadarSensor(CoordinatorEntity, SensorEntity):
     def extra_state_attributes(self):
         data = self.coordinator.data
         if self._key == "adresses":
-            return {"categories": data["categories"], "ips": data["ips"], "quota": data["quota"]}
+            return {"categories": data["categories"], "ips": data["ips"],
+                    "bannies": data["bannies"], "quota": data["quota"]}
         return None

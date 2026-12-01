@@ -8,15 +8,16 @@ main{max-width:760px;margin:auto}</style>
 <script src="custom_components/abuseipdb_radar/frontend/abuseipdb-radar-card.js"></script>
 <script>
 const r=(ip,cat,score,pays,reseau,usage,signalements,tentatives,m,x)=>({ip,cat,score,pays,reseau,usage,signalements,tentatives,vu:new Date(Date.now()-m*6e4).toISOString(),...x});
-const ips=[r("192.0.2.14","malveillante",100,"CN","Réseau exemple A","Data Center",412,6,3),
+const ips=[r("192.0.2.14","malveillante",100,"CN","Réseau exemple A","Data Center",412,6,3,{banni:true,banni_le:"2026-11-30T09:00:00Z"}),
 r("198.51.100.7","suspecte",46,"US","Réseau exemple B","Data Center",12,1,20),
 r("203.0.113.88","malveillante",91,"RU","Réseau exemple C","Fixed Line ISP",87,3,48,{tor:true}),
 r("2001:db8::5f","signalee",7,"BR","Réseau exemple D","Mobile ISP",2,1,130),
 r("203.0.113.5","aucun",0,"DE","Réseau exemple E","Search Engine Spider",0,0,300,{liste_blanche:true}),
-r("192.0.2.77","non_verifiee",null,null,null,null,0,1,700)];
-const cats={malveillante:2,suspecte:1,signalee:1,aucun:1,non_verifiee:1};
+r("192.0.2.77","non_verifiee",null,null,null,null,0,1,700),
+r("192.168.1.2","non_verifiee",null,null,null,null,0,0,900,{banni:true,banni_le:"2026-11-20T09:00:00Z",locale:true})];
+const cats={malveillante:2,suspecte:1,signalee:1,aucun:1,non_verifiee:2};
 const c=document.querySelector("abuseipdb-radar-card");c.setConfig({});
 window.appels=[];
 c.hass={config:{latitude:47,longitude:2},callService:async(d,s,x)=>{appels.push([d,s,x]);if(x.ip.startsWith("192.168"))throw new Error("Adresse IP invalide ou non publique : rien n'a été envoyé")},
-states:{"sensor.abuseipdb_radar_adresses":{state:"6",attributes:{ips,categories:cats,quota:994}}}};
+states:{"sensor.abuseipdb_radar_adresses":{state:"7",attributes:{bannies:2,ips,categories:cats,quota:994}}}};
 </script></html>

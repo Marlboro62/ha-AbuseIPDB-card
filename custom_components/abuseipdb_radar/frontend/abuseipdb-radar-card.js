@@ -202,7 +202,7 @@
       const a = st.attributes;
       const all = (a.ips || []).filter((i) => CATS[i.cat]);
       const list = this._f ? all.filter((i) => i.cat === this._f) : all;
-      head.append(el("div", { class: "sum" }, `${st.state} IP · 7 j` + (a.quota != null ? ` · quota ${a.quota}` : "")));
+      head.append(el("div", { class: "sum" }, `${st.state} IP` + (a.bannies ? ` · ${a.bannies} bannie${a.bannies > 1 ? "s" : ""}` : "") + (a.quota != null ? ` · quota ${a.quota}` : "")));
       card.append(this._map(list), this._form(), this._cats(a.categories || {}));
 
       let rows = list.slice(0, this._c.max);
@@ -289,7 +289,8 @@
       const r = el("div", { class: "row" + (i.ip === this._sel ? " sel" : ""), style: `--c:${CATS[i.cat][1]}` });
       const mid = el("div", { style: "min-width:0" });
       const n = i.signalements || 0, t = i.tentatives || 0;
-      const what = [i.pays && country(i.pays), i.reseau, n ? `${n} signalement${n > 1 ? "s" : ""}` : null,
+      const what = [i.banni ? "bannie par HA" + (i.banni_le ? ` le ${new Date(i.banni_le).toLocaleDateString("fr-FR")}` : "") : null,
+        i.locale ? "adresse locale, jamais envoyée" : null, i.pays && country(i.pays), i.reseau, n ? `${n} signalement${n > 1 ? "s" : ""}` : null,
         t ? `${t} connexion${t > 1 ? "s" : ""} refusée${t > 1 ? "s" : ""}` : null,
         i.tor ? "Tor" : null, i.liste_blanche ? "liste blanche" : null, i.usage].filter(Boolean).join(" · ") || "Pas encore vérifiée";
       mid.append(el("div", { class: "ip" }, i.ip), el("div", { class: "s", title: what }, what));

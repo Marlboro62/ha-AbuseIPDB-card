@@ -1,5 +1,5 @@
 {"config": {"step": {
- "user": {"title": "Connect to AbuseIPDB", "description": "Create a free key at {url}. Checked addresses are sent to AbuseIPDB, local addresses never are.", "data": {"api_key": "API key", "daily": "Automatic checks per day"}, "data_description": {"daily": "Limit for checks triggered by failed logins"}},
+ "user": {"title": "Connect to AbuseIPDB", "description": "Create a free key at {url}. Checked addresses are sent to AbuseIPDB, local addresses never are.", "data": {"api_key": "API key", "daily": "Automatic checks per day"}, "data_description": {"daily": "Limit for failed logins and addresses banned by Home Assistant (0 to disable)"}},
  "reauth_confirm": {"title": "New AbuseIPDB key", "data": {"api_key": "API key"}}},
  "error": {"invalid_auth": "Key rejected", "cannot_connect": "AbuseIPDB unreachable"},
  "abort": {"already_configured": "Already configured", "reauth_successful": "Key updated"}},

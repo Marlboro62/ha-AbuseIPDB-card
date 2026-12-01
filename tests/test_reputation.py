@@ -1,9 +1,10 @@
 import pathlib
 import sys
 import unittest
+from datetime import datetime
 
 sys.path.insert(0, str(pathlib.Path(__file__).parents[1] / "custom_components/abuseipdb_radar"))
-from reputation import category, ip_from_notification, public_ip, summary, verdict
+from reputation import category, ip_from_notification, parse_bans, public_ip, summary, verdict
 
 LOGIN = "Login attempt or request with invalid authentication from {} ({}). See the log for details."
 
@@ -35,6 +36,19 @@ class T(unittest.TestCase):
     def test_hostname_cannot_inject(self):
         msg = LOGIN.format("x (1.1.1.1). See the log for details.", "8.8.8.8")
         self.assertEqual(ip_from_notification("http-login", msg), "8.8.8.8")
+
+    def test_bans(self):
+        self.assertEqual(parse_bans(None), {})
+        bans = parse_bans({
+            "8.8.8.8": {"banned_at": "2026-12-01T10:00:00+01:00"},
+            "9.9.9.9": {"banned_at": datetime(2026, 12, 1, 8)},
+            "192.168.1.3": {"banned_at": "illisible"},
+            "8.8.4.4": None, "pas une ip": {}, 12: {},
+        })
+        self.assertEqual(bans["8.8.8.8"], {"date": "2026-12-01T09:00:00+00:00", "locale": False})
+        self.assertEqual(bans["9.9.9.9"]["date"], "2026-12-01T08:00:00+00:00")
+        self.assertEqual(bans["192.168.1.3"], {"date": None, "locale": True})
+        self.assertEqual(set(bans), {"8.8.8.8", "9.9.9.9", "192.168.1.3", "8.8.4.4"})
 
     def test_category(self):
         for score, cat in ((100, "malveillante"), (75, "malveillante"), (74, "suspecte"),

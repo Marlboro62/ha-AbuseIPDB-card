@@ -14,6 +14,7 @@ Intégration et carte Home Assistant : la réputation des adresses IP d'après [
 ## D'où viennent les adresses
 
 - **Échecs de connexion à Home Assistant**, repérés automatiquement
+- **Bannissements de Home Assistant** (`ip_bans.yaml`), lus au démarrage puis toutes les heures, sans jamais modifier le fichier
 - **Saisie manuelle** dans la carte
 - **Vos automatisations**, avec l'action `abuseipdb_radar.check_ip`
 
@@ -46,7 +47,7 @@ max: 8                 # adresses listées, facultatif
 - Les adresses vérifiées sont **envoyées à AbuseIPDB**. Les adresses privées ou locales ne le sont jamais.
 - La clé reste dans Home Assistant, jamais dans la carte.
 - À l'ajout de l'intégration, la clé est essayée sur `1.1.1.1`.
-- Un verdict est gardé 24 h avant d'être redemandé, une adresse 7 jours après son dernier passage.
+- Un verdict est gardé 24 h avant d'être redemandé, une adresse 7 jours après son dernier passage. Une adresse bannie reste tant qu'elle est dans `ip_bans.yaml`, son verdict est gardé 7 jours.
 - Les vérifications automatiques sont plafonnées par jour (100 par défaut ; le compte gratuit en permet 1000).
 - Supprimer l'intégration efface les adresses mémorisées.
 

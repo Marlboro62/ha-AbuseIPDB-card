@@ -22,6 +22,13 @@ def env(hass, enable_custom_integrations):
         yield add
 
 
+@pytest.fixture(autouse=True)
+def bans():
+    target = "custom_components.abuseipdb_radar.coordinator.load_yaml"
+    with patch(target, side_effect=FileNotFoundError) as load:
+        yield load
+
+
 def api(mock, score=100, status=200):
     mock.get(URL, status=status, json={"data": {
         "abuseConfidenceScore": score, "countryCode": "CN", "isp": "Exemple",
@@ -91,6 +98,46 @@ async def test_failed_login_and_daily_limit(hass, aioclient_mock):
     rows = {r["ip"]: r for r in hass.states.get("sensor.abuseipdb_radar_adresses").attributes["ips"]}
     assert rows["8.8.8.8"]["tentatives"] == 2 and rows["8.8.8.8"]["cat"] == "suspecte"
     assert rows["9.9.9.9"]["cat"] == "non_verifiee"
+
+
+async def test_banned_file(hass, aioclient_mock, bans):
+    api(aioclient_mock)
+    bans.side_effect = None
+    bans.return_value = {
+        "8.8.8.8": {"banned_at": "2020-01-01T00:00:00+00:00"},
+        "192.168.1.2": {"banned_at": "2026-11-01T00:00:00+00:00"},
+    }
+    entry = await setup(hass)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert aioclient_mock.call_count == 1  # l'adresse locale n'est pas envoyée
+    state = hass.states.get("sensor.abuseipdb_radar_adresses")
+    rows = {r["ip"]: r for r in state.attributes["ips"]}
+    assert rows["8.8.8.8"]["banni"] and rows["8.8.8.8"]["cat"] == "malveillante"
+    assert rows["192.168.1.2"]["locale"] and rows["192.168.1.2"]["cat"] == "non_verifiee"
+    assert hass.states.get("sensor.abuseipdb_radar_ip_bannies_par_ha").state == "2"
+
+    await entry.runtime_data.async_refresh()
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert aioclient_mock.call_count == 1  # verdict encore valable
+
+    bans.side_effect = OSError  # fichier illisible : dernière lecture conservée
+    await entry.runtime_data.async_refresh()
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert hass.states.get("sensor.abuseipdb_radar_ip_bannies_par_ha").state == "2"
+
+    bans.side_effect = FileNotFoundError  # bannissements retirés
+    await entry.runtime_data.async_refresh()
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert hass.states.get("sensor.abuseipdb_radar_adresses").state == "0"
+
+
+async def test_banned_file_daily_limit(hass, aioclient_mock, bans):
+    api(aioclient_mock)
+    bans.side_effect = None
+    bans.return_value = {f"8.8.8.{i}": None for i in range(1, 6)}
+    await setup(hass)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert aioclient_mock.call_count == 2
 
 
 async def test_quota_pauses(hass, aioclient_mock):
