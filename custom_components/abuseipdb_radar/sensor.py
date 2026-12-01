@@ -1,0 +1,48 @@
+"""Capteurs."""
+from __future__ import annotations
+
+from homeassistant.components.sensor import SensorEntity, SensorStateClass
+from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
+from homeassistant.helpers.update_coordinator import CoordinatorEntity
+
+from .const import DOMAIN
+
+SENSORS = {
+    "adresses": ("Adresses", "mdi:radar", lambda d: d["total"]),
+    "malveillantes": ("Malveillantes", "mdi:skull", lambda d: d["categories"]["malveillante"]),
+    "suspectes": ("Suspectes", "mdi:alert", lambda d: d["categories"]["suspecte"]),
+    "quota": ("Quota restant", "mdi:counter", lambda d: d["quota"]),
+}
+
+
+async def async_setup_entry(hass, entry, async_add_entities) -> None:
+    async_add_entities(RadarSensor(entry, key) for key in SENSORS)
+
+
+class RadarSensor(CoordinatorEntity, SensorEntity):
+    _attr_has_entity_name = True
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    # La liste change souvent : jamais enregistrée en base.
+    _unrecorded_attributes = frozenset({"ips", "categories"})
+
+    def __init__(self, entry, key) -> None:
+        super().__init__(entry.runtime_data)
+        self._key = key
+        self._attr_name, self._attr_icon, self._value = SENSORS[key]
+        self._attr_native_unit_of_measurement = "vérifications" if key == "quota" else "IP"
+        self._attr_unique_id = f"{entry.entry_id}_{key}"
+        self._attr_device_info = DeviceInfo(
+            identifiers={(DOMAIN, entry.entry_id)}, name="AbuseIPDB Radar",
+            manufacturer="AbuseIPDB", entry_type=DeviceEntryType.SERVICE,
+        )
+
+    @property
+    def native_value(self):
+        return self._value(self.coordinator.data)
+
+    @property
+    def extra_state_attributes(self):
+        data = self.coordinator.data
+        if self._key == "adresses":
+            return {"categories": data["categories"], "ips": data["ips"], "quota": data["quota"]}
+        return None

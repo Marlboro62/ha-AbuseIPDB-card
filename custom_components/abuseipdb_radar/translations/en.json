@@ -1,0 +1,6 @@
+{"config": {"step": {
+ "user": {"title": "Connect to AbuseIPDB", "description": "Create a free key at {url}. Checked addresses are sent to AbuseIPDB, local addresses never are.", "data": {"api_key": "API key", "daily": "Automatic checks per day"}, "data_description": {"daily": "Limit for checks triggered by failed logins"}},
+ "reauth_confirm": {"title": "New AbuseIPDB key", "data": {"api_key": "API key"}}},
+ "error": {"invalid_auth": "Key rejected", "cannot_connect": "AbuseIPDB unreachable"},
+ "abort": {"already_configured": "Already configured", "reauth_successful": "Key updated"}},
+ "services": {"check_ip": {"name": "Check an IP address", "description": "Asks AbuseIPDB for the reputation of a public address.", "fields": {"ip": {"name": "IP address", "description": "Public IPv4 or IPv6 address."}, "refresh": {"name": "Force", "description": "Asks again even if the verdict is less than 24 hours old."}}}}}
