@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AbuseIPDB Radar · démo de la carte</title>
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0; padding: 24px 16px; background: #111820; font-family: Roboto, system-ui, sans-serif; color: #e7edf5;
+      --ha-card-background: #1c1c1e; --primary-text-color: #e6e6e6; --secondary-text-color: #a0a0a8; --divider-color: #333; --primary-color: #03a9f4; }
+    body.clair { color-scheme: light; background: #e9eef4; color: #1a2434;
+      --ha-card-background: #fff; --primary-text-color: #212121; --secondary-text-color: #5f6368; --divider-color: #e0e0e0; }
+    main { max-width: 640px; margin: 0 auto; display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+    h1 { font-size: 1.1rem; font-weight: 500; margin: 0; }
+    p { margin: 0; color: #8fa0b8; font-size: .9rem; }
+    .choix { display: flex; gap: 8px; flex-wrap: wrap; }
+    button { font: inherit; font-size: .9rem; padding: 6px 12px; border-radius: 999px; border: 1px solid #2f3d55; background: #212d40; color: inherit; cursor: pointer; }
+    button.on { border-color: #1d93e3; }
+    body.clair button { background: #fff; border-color: #dbe2ec; }
+    body.clair button.on { border-color: #1673b8; }
+    body.clair p { color: #5b6b82; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>AbuseIPDB Radar · démo de la carte</h1>
+  <p>La vraie carte avec des données simulées, sans Home Assistant. Aucune adresse n'est envoyée : essayez le champ « Vérifier » avec <code>8.8.8.8</code> ou <code>192.168.1.2</code>.</p>
+  <div class="choix">
+    <button data-s="jour" class="on">Journée normale</button>
+    <button data-s="attaque">Attaque</button>
+    <button data-s="vide">Rien à signaler</button>
+  </div>
+  <div class="choix">
+    <button data-t="v2" class="on">Bleu nuit</button>
+    <button data-t="auto-clair">Clair</button>
+    <button data-t="ha">Home Assistant sombre</button>
+    <button data-t="ha-clair">Home Assistant clair</button>
+    <button data-c="1">Compact</button>
+    <button data-g="1">Grands caractères</button>
+  </div>
+  <abuseipdb-radar-card id="carte"></abuseipdb-radar-card>
+</main>
+<script>customElements.define("ha-card", class extends HTMLElement {});</script>
+<script src="../custom_components/abuseipdb_radar/frontend/abuseipdb-radar-card.js"></script>
+<script>
+  const il = (min) => new Date(Date.now() - min * 60000).toISOString();
+  const r = (ip, score, pays, reseau, usage, signalements, tentatives, min, plus) => ({
+    ip, score, pays, reseau, usage, signalements, tentatives, vu: il(min),
+    cat: score == null ? "non_verifiee" : score >= 75 ? "malveillante" : score >= 25 ? "suspecte" : score > 0 ? "signalee" : "aucun", ...plus });
+  // Adresses réservées à la documentation, réseaux fictifs
+  const BASE = [
+    r("198.51.100.7", 46, "US", "Réseau exemple B", "Data Center", 12, 1, 20),
+    r("2001:db8::5f", 7, "BR", "Réseau exemple D", "Mobile ISP", 2, 1, 130),
+    r("203.0.113.5", 0, "DE", "Réseau exemple E", "Search Engine Spider", 0, 0, 300, { liste_blanche: true }),
+    r("192.0.2.77", null, null, null, null, 0, 1, 700),
+    r("192.168.1.2", null, null, null, null, 0, 0, 900, { banni: true, banni_le: il(16000), locale: true }),
+  ];
+  const ATTAQUE = [
+    r("192.0.2.14", 100, "CN", "Réseau exemple A", "Data Center", 412, 6, 3, { banni: true, banni_le: il(3) }),
+    r("203.0.113.88", 91, "RU", "Réseau exemple C", "Fixed Line ISP", 87, 3, 9, { tor: true }),
+    r("198.51.100.201", 100, "VN", "Réseau exemple F", "Data Center", 1204, 9, 14, { banni: true, banni_le: il(14) }),
+    r("192.0.2.150", 78, "NL", "Réseau exemple G", "Data Center", 54, 2, 18),
+    r("203.0.113.140", 33, "ZA", "Réseau exemple H", "Mobile ISP", 6, 1, 25),
+  ];
+  const JEUX = { jour: [ATTAQUE[0], ...BASE], attaque: [...ATTAQUE, ...BASE], vide: [] };
+
+  const carte = document.getElementById("carte");
+  const etat = { s: "jour", t: "v2", c: false, g: false };
+  let quota = 994;
+  const ajouts = [];
+
+  const hass = () => {
+    const ips = [...ajouts, ...JEUX[etat.s]].sort((a, b) => b.vu.localeCompare(a.vu));
+    const categories = {};
+    for (const i of ips) categories[i.cat] = (categories[i.cat] || 0) + 1;
+    return {
+      config: { latitude: 47, longitude: 2 },
+      themes: { darkMode: !etat.t.endsWith("clair") },
+      states: { "sensor.abuseipdb_radar_adresses": { state: String(ips.length), attributes: {
+        ips, categories, quota, bannies: ips.filter((i) => i.banni).length } } },
+      // Verdict inventé, calculé dans la page
+      callService: async (d, s, { ip }) => {
+        await new Promise((ok) => setTimeout(ok, 500));
+        if (!/^\d{1,3}(\.\d{1,3}){3}$|:/.test(ip) || /^(10\.|127\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(ip)) {
+          throw new Error("Adresse IP invalide ou non publique : rien n'a été envoyé");
+        }
+        const score = [...ip].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 101, 7);
+        quota -= 1;
+        const deja = ajouts.findIndex((i) => i.ip === ip);
+        if (deja >= 0) ajouts.splice(deja, 1);
+        ajouts.unshift(r(ip, score, ["US", "FR", "JP", "IN"][score % 4], "Réseau simulé", "Data Center", score * 3, 0, 0));
+        setTimeout(() => { carte.hass = hass(); }, 0);
+      },
+    };
+  };
+  const appliquer = () => {
+    document.body.classList.toggle("clair", etat.t.endsWith("clair"));
+    carte.setConfig({
+      theme: etat.t.startsWith("ha") ? "ha" : etat.t === "v2" ? "v2" : "auto",
+      font_size: etat.g ? 125 : 100,
+      ...(etat.c ? { show_map: false, show_footer: false, max: 4 } : {}),
+    });
+    carte.hass = hass();
+  };
+  document.querySelectorAll(".choix button").forEach((b) => b.addEventListener("click", () => {
+    const d = b.dataset;
+    if (d.s) { etat.s = d.s; ajouts.length = 0; }
+    if (d.t) etat.t = d.t;
+    if (d.c) etat.c = !etat.c;
+    if (d.g) etat.g = !etat.g;
+    document.querySelectorAll(".choix button").forEach((x) => {
+      const y = x.dataset;
+      x.classList.toggle("on", y.s ? y.s === etat.s : y.t ? y.t === etat.t : y.c ? etat.c : etat.g);
+    });
+    appliquer();
+  }));
+  appliquer();
+</script>
+</body>
+</html>

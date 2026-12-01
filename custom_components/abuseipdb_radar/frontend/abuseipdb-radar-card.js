@@ -1,11 +1,11 @@
 /* Carte AbuseIPDB Radar : carte du monde autonome, sans tuiles ni CDN. */
 (() => {
   const CATS = {
-    malveillante: ["Malveillantes", "#e5484d"],
-    suspecte: ["Suspectes", "#f08c2e"],
-    signalee: ["Signalées", "#d9b400"],
-    aucun: ["Non signalées", "#30a46c"],
-    non_verifiee: ["Non vérifiées", "#8b8d98"],
+    malveillante: ["Malveillantes", "var(--c-malveillante)"],
+    suspecte: ["Suspectes", "var(--c-suspecte)"],
+    signalee: ["Signalées", "var(--c-signalee)"],
+    aucun: ["Non signalées", "var(--c-aucun)"],
+    non_verifiee: ["Non vérifiées", "var(--c-non_verifiee)"],
   };
   // Contours simplifiés [lon, lat…], affichés en trame de points.
   const LAND = [
@@ -117,46 +117,71 @@
 
   const CSS = `
     :host{display:block}
-    ha-card{padding:16px;overflow:hidden;container-type:inline-size}
+    ha-card{display:block;padding:16px;overflow:hidden;container-type:inline-size;background:var(--med-bg);color:var(--med-text);border:1px solid var(--med-line);border-radius:18px}
+    ha-card.th-v2{--med-bg:#1a2434;--med-surface:#212d40;--med-line:#2f3d55;--med-text:#e7edf5;--med-muted:#8fa0b8;--med-blue:#1d93e3;--c-malveillante:#ee4a4a;--c-suspecte:#f5923e;--c-signalee:#f5c92e;--c-aucun:#5fcf8a;--c-non_verifiee:#8fa0b8}
+    ha-card.th-v2.light{--med-bg:#ffffff;--med-surface:#f2f5f9;--med-line:#dbe2ec;--med-text:#1a2434;--med-muted:#5b6b82;--med-blue:#1673b8;--c-malveillante:#c62828;--c-suspecte:#b85c00;--c-signalee:#8a6d00;--c-aucun:#1d8a4b;--c-non_verifiee:#5b6b82;box-shadow:0 1px 3px rgba(26,36,52,.08)}
+    ha-card.th-ha{--med-bg:var(--ha-card-background,var(--card-background-color,#fff));--med-surface:color-mix(in srgb,var(--primary-text-color,#000) 5%,transparent);--med-line:var(--divider-color,rgba(127,127,127,.25));--med-text:var(--primary-text-color,#1f2937);--med-muted:var(--secondary-text-color,#6b7280);--med-blue:var(--primary-color,#1d93e3);--c-malveillante:#ee4a4a;--c-suspecte:#f5923e;--c-signalee:#f5c92e;--c-aucun:#5fcf8a;--c-non_verifiee:#8b8d98;border-radius:var(--ha-card-border-radius,12px);border:var(--ha-card-border-width,1px) solid var(--ha-card-border-color,var(--divider-color,#e0e0e0))}
+    ha-card.th-ha.light{--c-malveillante:#c62828;--c-suspecte:#b85c00;--c-signalee:#8a6d00;--c-aucun:#1d8a4b;--c-non_verifiee:#5b6b82}
     .head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}
-    .title{font-size:18px;font-weight:600;flex:1;min-width:120px}
-    .sum{font-size:13px;color:var(--secondary-text-color);font-variant-numeric:tabular-nums}
+    .title{font-size:calc(18px * var(--fs,1));font-weight:600;flex:1;min-width:120px}
+    .sum{font-size:calc(13px * var(--fs,1));color:var(--med-muted);font-variant-numeric:tabular-nums}
     svg{display:block;width:100%;height:auto}
-    .land{fill:none;stroke:var(--secondary-text-color);stroke-opacity:.35;stroke-width:2.3;stroke-linecap:round}
-    .arc{fill:none;stroke-width:1.1;stroke-opacity:.45}
-    .pt{cursor:pointer;stroke:var(--ha-card-background,var(--card-background-color,#fff));stroke-width:1}
-    .ring{fill:none;stroke-width:1.5;animation:p 2.4s ease-out infinite;pointer-events:none}
-    .home{fill:var(--primary-color,#03a9f4);stroke:var(--card-background-color,#fff);stroke-width:1.5}
+    .land{fill:none;stroke:var(--med-muted);stroke-opacity:.35;stroke-width:2.3;stroke-linecap:round}
+    .arc{fill:none;stroke:var(--c);stroke-width:1.1;stroke-opacity:.45}
+    .pt{cursor:pointer;fill:var(--c);stroke:var(--med-bg);stroke-width:1}
+    .ring{fill:none;stroke:var(--c);stroke-width:1.5;animation:p 2.4s ease-out infinite;pointer-events:none}
+    .home{fill:var(--med-blue);stroke:var(--med-bg);stroke-width:1.5}
     @keyframes p{from{r:3;opacity:.9}to{r:16;opacity:0}}
     @media(prefers-reduced-motion:reduce){.ring{animation:none;opacity:0}}
-    form{display:flex;gap:8px;margin:10px 0}
-    input{flex:1;min-width:0;font:inherit;color:inherit;background:none;border:1px solid var(--divider-color,#8884);border-radius:10px;padding:8px 10px}
+    form{font-size:calc(15px * var(--fs,1));display:flex;gap:8px;margin:10px 0}
+    input{flex:1;min-width:0;font:inherit;color:inherit;background:var(--med-surface);border:1px solid var(--med-line);border-radius:10px;padding:8px 10px}
     .cats{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}
-    button{font:inherit;color:inherit;background:none;border:1px solid var(--divider-color,#8884);border-radius:10px;padding:6px 8px;text-align:left;cursor:pointer;min-width:0}
-    form button{padding:8px 14px;border-color:var(--primary-color,#03a9f4)}
+    button{font:inherit;color:inherit;background:var(--med-surface);border:1px solid var(--med-line);border-radius:10px;padding:6px 8px;text-align:left;cursor:pointer;min-width:0}
+    form button{padding:8px 14px;border-color:var(--med-blue)}
     button:disabled{opacity:.5;cursor:default}
     button[aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}
-    button:focus-visible,input:focus-visible{outline:2px solid var(--primary-color,#03a9f4)}
-    .n{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:6px}
-    .l{font-size:12px;color:var(--secondary-text-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    @container(max-width:560px){.cats button{padding:6px}.l{font-size:11px}}
+    button:focus-visible,input:focus-visible{outline:2px solid var(--med-blue)}
+    .n{font-size:calc(20px * var(--fs,1));font-weight:600;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:6px}
+    .l{font-size:calc(12px * var(--fs,1));color:var(--med-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    @container(max-width:560px){.cats button{padding:6px}.l{font-size:calc(11px * var(--fs,1))}}
     .d{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
-    .row{display:grid;grid-template-columns:8px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 4px;border-top:1px solid var(--divider-color,#8883);font-size:13px}
+    .row{display:grid;grid-template-columns:8px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 4px;border-top:1px solid var(--med-line);font-size:calc(13px * var(--fs,1))}
     .row.sel{background:color-mix(in srgb,var(--c) 14%,transparent)}
     .ip{font-family:ui-monospace,monospace;font-weight:600;overflow-wrap:anywhere}
-    .s{color:var(--secondary-text-color);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .r{text-align:right;color:var(--secondary-text-color);white-space:nowrap}
+    .s{color:var(--med-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .r{text-align:right;color:var(--med-muted);white-space:nowrap}
     .sc{font-weight:600;color:var(--c)}
-    .msg{padding:14px 4px;text-align:center;color:var(--secondary-text-color)}
-    .err{font-size:13px;color:var(--error-color,#e5484d);min-height:0}
-    .src{font-size:11px;color:var(--secondary-text-color);padding-top:8px;border-top:1px solid var(--divider-color,#8883)}
+    .msg{padding:14px 4px;text-align:center;color:var(--med-muted)}
+    .err{font-size:calc(13px * var(--fs,1));color:var(--c-malveillante);min-height:0}
+    .src{font-size:calc(11px * var(--fs,1));color:var(--med-muted);padding-top:8px;border-top:1px solid var(--med-line)}
     @container(max-width:460px){.cats{grid-template-columns:repeat(2,1fr)}}`;
 
   const DEFAULT = "sensor.abuseipdb_radar_adresses";
+  const DEFAUTS = {
+    entity: DEFAULT, title: "Réputation IP", theme: "v2", font_size: 100, max: 8,
+    show_map: true, show_form: true, show_cats: true, show_list: true, show_footer: true,
+  };
+  const LABELS = {
+    entity: "Capteur « Adresses » d'AbuseIPDB Radar",
+    title: "Titre (par défaut : Réputation IP)",
+    theme: "Couleurs de la carte",
+    font_size: "Taille de la police (100 % = taille d'origine)",
+    max: "Nombre d'adresses dans la liste",
+    show_map: "Afficher la carte du monde",
+    show_form: "Afficher le champ « Vérifier une adresse IP »",
+    show_cats: "Afficher les tuiles des verdicts",
+    show_list: "Afficher la liste des adresses",
+    show_footer: "Afficher le pied de carte (source des données)",
+  };
+  const themeClass = (theme, hass) => {
+    const clair = hass && hass.themes && hass.themes.darkMode === false;
+    return (theme === "ha" ? "th-ha" : "th-v2") + (clair && theme !== "v2" ? " light" : "");
+  };
 
   class AbuseipdbRadarCard extends HTMLElement {
     setConfig(config) {
-      this._c = { entity: DEFAULT, title: "Réputation IP", max: 8, ...config };
+      this._c = { ...DEFAUTS, ...config };
+      if (!["v2", "auto", "ha"].includes(this._c.theme)) this._c.theme = "v2";
       this._last = undefined;
       if (!this.shadowRoot) this.attachShadow({ mode: "open" });
       if (this._hass) this._render();
@@ -164,8 +189,10 @@
     set hass(hass) {
       this._hass = hass;
       const st = hass.states[this._c.entity];
-      if (st === this._last && this._drawn) return;
+      const look = themeClass(this._c.theme, hass);
+      if (st === this._last && look === this._look && this._drawn) return;
       this._last = st;
+      this._look = look;
       this._render();
     }
     getCardSize() { return 9; }
@@ -176,9 +203,16 @@
         schema: [
           { name: "entity", required: true, selector: { entity: { domain: "sensor", integration: "abuseipdb_radar" } } },
           { name: "title", selector: { text: {} } },
-          { name: "max", selector: { number: { min: 0, max: 30, mode: "box" } } },
+          { name: "theme", selector: { select: { mode: "dropdown", options: [
+            { value: "v2", label: "Style MyElectricalData (bleu nuit)" },
+            { value: "auto", label: "Style MyElectricalData, clair ou sombre selon Home Assistant" },
+            { value: "ha", label: "Thème Home Assistant (clair ou sombre)" },
+          ] } } },
+          { name: "font_size", selector: { number: { min: 70, max: 150, step: 5, mode: "slider", unit_of_measurement: "%" } } },
+          { name: "max", selector: { number: { min: 1, max: 30, step: 1, mode: "slider" } } },
+          ...["show_map", "show_form", "show_cats", "show_list", "show_footer"].map((name) => ({ name, selector: { boolean: {} } })),
         ],
-        computeLabel: (s) => ({ entity: "Capteur", title: "Titre", max: "Adresses listées" }[s.name]),
+        computeLabel: (x) => LABELS[x.name],
       };
     }
 
@@ -190,7 +224,8 @@
       const st = this._last || this._hass.states[this._c.entity];
       // Le champ de saisie survit aux rafraîchissements, curseur compris.
       const typing = this._input && this.shadowRoot.activeElement === this._input;
-      const card = el("ha-card");
+      const fs = Math.min(150, Math.max(70, Number(this._c.font_size) || 100)) / 100;
+      const card = el("ha-card", { class: themeClass(this._c.theme, this._hass), style: `--fs:${fs}` });
       const head = el("div", { class: "head" });
       head.append(el("div", { class: "title" }, this._c.title));
       card.append(head);
@@ -201,18 +236,20 @@
       }
       const a = st.attributes;
       const all = (a.ips || []).filter((i) => CATS[i.cat]);
-      const list = this._f ? all.filter((i) => i.cat === this._f) : all;
+      const list = this._f && this._c.show_cats ? all.filter((i) => i.cat === this._f) : all;
       head.append(el("div", { class: "sum" }, `${st.state} IP` + (a.bannies ? ` · ${a.bannies} bannie${a.bannies > 1 ? "s" : ""}` : "") + (a.quota != null ? ` · quota ${a.quota}` : "")));
-      card.append(this._map(list), this._form(), this._cats(a.categories || {}));
+      if (this._c.show_map) card.append(this._map(list));
+      if (this._c.show_form) card.append(this._form());
+      if (this._c.show_cats) card.append(this._cats(a.categories || {}));
 
       let rows = list.slice(0, this._c.max);
       const sel = list.find((i) => i.ip === this._sel);
       if (sel) rows = [sel, ...rows.filter((i) => i !== sel)].slice(0, Math.max(1, this._c.max));
-      for (const i of rows) card.append(this._row(i));
-      if (!list.length) card.append(el("div", { class: "msg" }, "Aucune adresse pour l'instant."));
-      card.append(el("div", { class: "src" }, "Données AbuseIPDB · position : centre du pays"));
+      if (this._c.show_list) for (const i of rows) card.append(this._row(i));
+      if (this._c.show_list && !list.length) card.append(el("div", { class: "msg" }, "Aucune adresse pour l'instant."));
+      if (this._c.show_footer) card.append(el("div", { class: "src" }, "Données AbuseIPDB · position : centre du pays"));
       this.shadowRoot.replaceChildren(el("style", {}, CSS), card);
-      if (typing) this._input.focus();
+      if (typing && this._c.show_form) this._input.focus();
     }
 
     _form() {
@@ -254,14 +291,14 @@
       const placed = list.map((i) => [i, place(i)]).filter((p) => p[1]).reverse();
       for (const [i, [x, y]] of placed) {
         const lift = Math.min(70, Math.hypot(hx - x, hy - y) * 0.3);
-        m.append(svg("path", { class: "arc", stroke: CATS[i.cat][1], d: `M${x} ${y}Q${(x + hx) / 2} ${Math.max(4, (y + hy) / 2 - lift)} ${hx} ${hy}` }));
+        m.append(svg("path", { class: "arc", style: `--c:${CATS[i.cat][1]}`, d: `M${x} ${y}Q${(x + hx) / 2} ${Math.max(4, (y + hy) / 2 - lift)} ${hx} ${hy}` }));
       }
       for (const [i, [x, y]] of placed) {
         const color = CATS[i.cat][1];
         if (Date.now() - new Date(i.vu) < 3600e3 || i.ip === this._sel) {
-          m.append(svg("circle", { class: "ring", cx: x, cy: y, r: 3, stroke: color }));
+          m.append(svg("circle", { class: "ring", cx: x, cy: y, r: 3, style: `--c:${color}` }));
         }
-        const p = svg("circle", { class: "pt", cx: x, cy: y, fill: color, r: Math.min(9, 4 + Math.log2(1 + (i.tentatives || 0))) });
+        const p = svg("circle", { class: "pt", cx: x, cy: y, style: `--c:${color}`, r: Math.min(9, 4 + Math.log2(1 + (i.tentatives || 0))) });
         const t = svg("title", {});
         t.textContent = `${i.ip} – ${country(i.pays)} – ${CATS[i.cat][0]}`;
         p.append(t);
@@ -304,6 +341,7 @@
   window.customCards = window.customCards || [];
   if (!window.customCards.some((c) => c.type === "abuseipdb-radar-card")) {
     window.customCards.push({ type: "abuseipdb-radar-card", name: "AbuseIPDB Radar",
-      description: "Réputation des adresses IP sur une carte du monde" });
+      description: "Réputation des adresses IP sur une carte du monde", preview: true,
+      documentationURL: "https://github.com/Marlboro62/ha-AbuseIPDB-card" });
   }
 })();
