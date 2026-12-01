@@ -31,11 +31,11 @@
 
 <img src="custom_components/abuseipdb_radar/brand/icon@2x.png" alt="Icône AbuseIPDB Radar" width="128">
 
-[![Release](https://img.shields.io/github/v/release/Marlboro62/ha-AbuseIPDB-card?include_prereleases)](https://github.com/Marlboro62/ha-AbuseIPDB-card/releases)
+[![Release](https://img.shields.io/github/v/release/Marlboro62/ha-AbuseIPDB-card)](https://github.com/Marlboro62/ha-AbuseIPDB-card/releases)
 [![Validation](https://github.com/Marlboro62/ha-AbuseIPDB-card/actions/workflows/validate.yml/badge.svg)](https://github.com/Marlboro62/ha-AbuseIPDB-card/actions/workflows/validate.yml)
 [![Licence](https://img.shields.io/github/license/Marlboro62/ha-AbuseIPDB-card)](LICENSE)
 
-> **Version bêta.** Projet indépendant, non affilié à AbuseIPDB.
+> Projet indépendant, non affilié à AbuseIPDB.
 
 Une adresse inconnue a tenté de se connecter à votre Home Assistant : **est-elle dangereuse ?** Cette intégration pose la question à [AbuseIPDB](https://www.abuseipdb.com/) et affiche la réponse sur une carte du monde.
 
@@ -59,7 +59,7 @@ Une adresse inconnue a tenté de se connecter à votre Home Assistant : **est-el
 Sur [abuseipdb.com](https://www.abuseipdb.com/account/api), créez un compte puis une clé API. Le compte gratuit permet **1 000 vérifications par jour**.
 
 ### 2. Installer l'intégration
-**Avec le Marketplace (HACS)** : menu ⋮ → **Dépôts personnalisés** → ajoutez `https://github.com/Marlboro62/ha-AbuseIPDB-card`, catégorie **Intégration**. Activez les versions bêta, installez **AbuseIPDB Radar**, puis redémarrez Home Assistant.
+**Avec le Marketplace (HACS)** : menu ⋮ → **Dépôts personnalisés** → ajoutez `https://github.com/Marlboro62/ha-AbuseIPDB-card`, catégorie **Intégration**. Installez **AbuseIPDB Radar**, puis redémarrez Home Assistant.
 
 **À la main** : copiez `custom_components/abuseipdb_radar` dans `config/custom_components/`, puis redémarrez.
 
