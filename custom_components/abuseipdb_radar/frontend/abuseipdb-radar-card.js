@@ -1,5 +1,6 @@
 /* Carte AbuseIPDB Radar : carte du monde autonome, sans tuiles ni CDN. */
 (() => {
+  const CARD_VERSION = "0.1.0b5";
   const CATS = {
     malveillante: ["Malveillantes", "var(--c-malveillante)"],
     suspecte: ["Suspectes", "var(--c-suspecte)"],
@@ -344,4 +345,5 @@
       description: "Réputation des adresses IP sur une carte du monde", preview: true,
       documentationURL: "https://github.com/Marlboro62/ha-AbuseIPDB-card" });
   }
+  console.info(`%c ABUSEIPDB-RADAR-CARD %c ${CARD_VERSION} © Marlboro62 `, "background:#e5484d;color:#fff;font-weight:700", "background:#1d93e3;color:#fff");
 })();

@@ -1,3 +1,4 @@
+import json
 import pathlib
 import sys
 import unittest
@@ -62,6 +63,14 @@ class T(unittest.TestCase):
         rows = [{"ip": str(i), "cat": "aucun", "vu": f"2026-12-0{i}"} for i in (1, 3, 2)]
         s = summary(rows, 2)
         self.assertEqual((s["total"], [r["ip"] for r in s["ips"]]), (3, ["3", "2"]))
+
+    def test_versions_match(self):
+        base = pathlib.Path(__file__).parents[1] / "custom_components/abuseipdb_radar"
+        version = json.loads((base / "manifest.json").read_text(encoding="utf8"))["version"]
+        self.assertIn(f'VERSION = "{version}"', (base / "const.py").read_text(encoding="utf8"))
+        card = (base / "frontend/abuseipdb-radar-card.js").read_text(encoding="utf8")
+        self.assertIn(f'CARD_VERSION = "{version}"', card)
+        self.assertIn("© Marlboro62", card)
 
 
 if __name__ == "__main__":

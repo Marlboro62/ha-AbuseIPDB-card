@@ -1,6 +1,6 @@
 """Constantes."""
 DOMAIN = "abuseipdb_radar"
-VERSION = "0.1.0b4"
+VERSION = "0.1.0b5"
 ACCOUNT_URL = "https://www.abuseipdb.com/account/api"
 CONF_DAILY = "daily"
 DEFAULT_DAILY = 100
