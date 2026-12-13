@@ -160,4 +160,4 @@ python -m pytest tests/test_integration.py -o asyncio_mode=auto
 
 ## Licence
 
-[MIT](LICENSE) © 2026 Marlboro62. Données : [AbuseIPDB](https://www.abuseipdb.com/).
+[AGPL-3.0](LICENSE) © 2026 Marlboro62. Données : [AbuseIPDB](https://www.abuseipdb.com/).
