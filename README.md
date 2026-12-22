@@ -47,7 +47,7 @@ Une adresse inconnue a tenté de se connecter à votre Home Assistant : **est-el
 
 🎮 **[Essayer la démo en ligne](https://marlboro62.github.io/ha-AbuseIPDB-card/docs/demo.html)** : la vraie carte avec des données simulées, sans installer Home Assistant.
 
-| Bleu nuit | Clair |
+| Bleu nuit, liste affichée | Clair, liste masquée |
 | --- | --- |
 | ![Carte en bleu nuit](docs/carte.jpg) | ![Carte en clair](docs/carte-clair.jpg) |
 
@@ -87,7 +87,8 @@ entity: sensor.abuseipdb_radar_adresses
 | `show_map` | `true` | Carte du monde |
 | `show_form` | `true` | Champ « Vérifier une adresse IP » |
 | `show_cats` | `true` | Tuiles des verdicts, cliquables pour filtrer |
-| `show_list` | `true` | Liste des adresses |
+| `show_list` | `true` | Liste des adresses, avec son bouton **Afficher / Masquer** |
+| `list_open` | `false` | Liste dépliée à l'ouverture |
 | `show_footer` | `true` | Pied de carte |
 
 Tout se règle aussi dans l'**éditeur visuel**. Exemple compact :

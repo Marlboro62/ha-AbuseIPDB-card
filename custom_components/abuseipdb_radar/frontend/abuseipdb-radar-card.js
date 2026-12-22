@@ -1,6 +1,6 @@
 /* Carte AbuseIPDB Radar : carte du monde autonome, sans tuiles ni CDN. */
 (() => {
-  const CARD_VERSION = "1.0.0";
+  const CARD_VERSION = "1.1.0";
   const CATS = {
     malveillante: ["Malveillantes", "var(--c-malveillante)"],
     suspecte: ["Suspectes", "var(--c-suspecte)"],
@@ -118,15 +118,15 @@
 
   const CSS = `
     :host{display:block}
-    ha-card{display:block;padding:16px;overflow:hidden;container-type:inline-size;background:var(--med-bg);color:var(--med-text);border:1px solid var(--med-line);border-radius:18px}
+    ha-card{display:block;padding:12px 14px;overflow:hidden;container-type:inline-size;background:var(--med-bg);color:var(--med-text);border:1px solid var(--med-line);border-radius:18px}
     ha-card.th-v2{--med-bg:#1a2434;--med-surface:#212d40;--med-line:#2f3d55;--med-text:#e7edf5;--med-muted:#8fa0b8;--med-blue:#1d93e3;--c-malveillante:#ee4a4a;--c-suspecte:#f5923e;--c-signalee:#f5c92e;--c-aucun:#5fcf8a;--c-non_verifiee:#8fa0b8}
     ha-card.th-v2.light{--med-bg:#ffffff;--med-surface:#f2f5f9;--med-line:#dbe2ec;--med-text:#1a2434;--med-muted:#5b6b82;--med-blue:#1673b8;--c-malveillante:#c62828;--c-suspecte:#b85c00;--c-signalee:#8a6d00;--c-aucun:#1d8a4b;--c-non_verifiee:#5b6b82;box-shadow:0 1px 3px rgba(26,36,52,.08)}
     ha-card.th-ha{--med-bg:var(--ha-card-background,var(--card-background-color,#fff));--med-surface:color-mix(in srgb,var(--primary-text-color,#000) 5%,transparent);--med-line:var(--divider-color,rgba(127,127,127,.25));--med-text:var(--primary-text-color,#1f2937);--med-muted:var(--secondary-text-color,#6b7280);--med-blue:var(--primary-color,#1d93e3);--c-malveillante:#ee4a4a;--c-suspecte:#f5923e;--c-signalee:#f5c92e;--c-aucun:#5fcf8a;--c-non_verifiee:#8b8d98;border-radius:var(--ha-card-border-radius,12px);border:var(--ha-card-border-width,1px) solid var(--ha-card-border-color,var(--divider-color,#e0e0e0))}
     ha-card.th-ha.light{--c-malveillante:#c62828;--c-suspecte:#b85c00;--c-signalee:#8a6d00;--c-aucun:#1d8a4b;--c-non_verifiee:#5b6b82}
-    .head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}
-    .title{font-size:calc(18px * var(--fs,1));font-weight:600;flex:1;min-width:120px}
-    .sum{font-size:calc(13px * var(--fs,1));color:var(--med-muted);font-variant-numeric:tabular-nums}
-    svg{display:block;width:100%;height:auto}
+    .head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+    .title{font-size:calc(16px * var(--fs,1));font-weight:600;flex:1;min-width:120px}
+    .sum{font-size:calc(12px * var(--fs,1));color:var(--med-muted);font-variant-numeric:tabular-nums}
+    svg{display:block;width:100%;height:auto;max-height:170px}
     .land{fill:none;stroke:var(--med-muted);stroke-opacity:.35;stroke-width:2.3;stroke-linecap:round}
     .arc{fill:none;stroke:var(--c);stroke-width:1.1;stroke-opacity:.45}
     .pt{cursor:pointer;fill:var(--c);stroke:var(--med-bg);stroke-width:1}
@@ -134,33 +134,37 @@
     .home{fill:var(--med-blue);stroke:var(--med-bg);stroke-width:1.5}
     @keyframes p{from{r:3;opacity:.9}to{r:16;opacity:0}}
     @media(prefers-reduced-motion:reduce){.ring{animation:none;opacity:0}}
-    form{font-size:calc(15px * var(--fs,1));display:flex;gap:8px;margin:10px 0}
-    input{flex:1;min-width:0;font:inherit;color:inherit;background:var(--med-surface);border:1px solid var(--med-line);border-radius:10px;padding:8px 10px}
-    .cats{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}
-    button{font:inherit;color:inherit;background:var(--med-surface);border:1px solid var(--med-line);border-radius:10px;padding:6px 8px;text-align:left;cursor:pointer;min-width:0}
-    form button{padding:8px 14px;border-color:var(--med-blue)}
+    form{font-size:calc(13px * var(--fs,1));display:flex;gap:6px;margin:8px 0}
+    input{flex:1;min-width:0;font:inherit;color:inherit;background:var(--med-surface);border:1px solid var(--med-line);border-radius:8px;padding:5px 9px}
+    .cats{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:8px 0}
+    button{font:inherit;color:inherit;background:var(--med-surface);border:1px solid var(--med-line);border-radius:8px;padding:4px 7px;text-align:left;cursor:pointer;min-width:0}
+    form button{padding:5px 12px;border-color:var(--med-blue)}
     button:disabled{opacity:.5;cursor:default}
     button[aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}
     button:focus-visible,input:focus-visible{outline:2px solid var(--med-blue)}
-    .n{font-size:calc(20px * var(--fs,1));font-weight:600;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:6px}
-    .l{font-size:calc(12px * var(--fs,1));color:var(--med-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    @container(max-width:560px){.cats button{padding:6px}.l{font-size:calc(11px * var(--fs,1))}}
+    .n{font-size:calc(16px * var(--fs,1));font-weight:600;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:6px}
+    .l{font-size:calc(11px * var(--fs,1));color:var(--med-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .d{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
-    .row{display:grid;grid-template-columns:8px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 4px;border-top:1px solid var(--med-line);font-size:calc(13px * var(--fs,1))}
+    .row{display:grid;grid-template-columns:8px minmax(0,1fr) auto;gap:8px;align-items:center;padding:4px;border-top:1px solid var(--med-line);font-size:calc(12px * var(--fs,1))}
     .row.sel{background:color-mix(in srgb,var(--c) 14%,transparent)}
     .ip{font-family:ui-monospace,monospace;font-weight:600;overflow-wrap:anywhere}
     .s{color:var(--med-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .r{text-align:right;color:var(--med-muted);white-space:nowrap}
     .sc{font-weight:600;color:var(--c)}
-    .msg{padding:14px 4px;text-align:center;color:var(--med-muted)}
+    .tog{display:flex;align-items:center;gap:8px;width:100%;font-size:calc(13px * var(--fs,1));margin:8px 0}
+    .tog span:first-child{flex:1}
+    .tog .act{color:var(--med-blue)}
+    .tog svg{width:16px;height:16px;flex:none;fill:none;stroke:var(--med-blue);stroke-width:2}
+    .tog[aria-expanded=true] svg{transform:rotate(180deg)}
+    .msg{padding:10px 4px;text-align:center;color:var(--med-muted)}
     .err{font-size:calc(13px * var(--fs,1));color:var(--c-malveillante);min-height:0}
-    .src{font-size:calc(11px * var(--fs,1));color:var(--med-muted);padding-top:8px;border-top:1px solid var(--med-line)}
-    @container(max-width:460px){.cats{grid-template-columns:repeat(2,1fr)}}`;
+    .src{font-size:calc(11px * var(--fs,1));color:var(--med-muted);padding-top:6px;border-top:1px solid var(--med-line)}
+    @container(max-width:400px){.cats{grid-template-columns:repeat(3,1fr)}}`;
 
   const DEFAULT = "sensor.abuseipdb_radar_adresses";
   const DEFAUTS = {
     entity: DEFAULT, title: "Réputation IP", theme: "v2", font_size: 100, max: 8,
-    show_map: true, show_form: true, show_cats: true, show_list: true, show_footer: true,
+    show_map: true, show_form: true, show_cats: true, show_list: true, list_open: false, show_footer: true,
   };
   const LABELS = {
     entity: "Capteur « Adresses » d'AbuseIPDB Radar",
@@ -172,6 +176,7 @@
     show_form: "Afficher le champ « Vérifier une adresse IP »",
     show_cats: "Afficher les tuiles des verdicts",
     show_list: "Afficher la liste des adresses",
+    list_open: "Déplier la liste à l'ouverture (sinon, un bouton l'affiche)",
     show_footer: "Afficher le pied de carte (source des données)",
   };
   const themeClass = (theme, hass) => {
@@ -184,6 +189,7 @@
       this._c = { ...DEFAUTS, ...config };
       if (!["v2", "auto", "ha"].includes(this._c.theme)) this._c.theme = "v2";
       this._last = undefined;
+      if (this._openCfg !== this._c.list_open) this._open = this._openCfg = this._c.list_open;
       if (!this.shadowRoot) this.attachShadow({ mode: "open" });
       if (this._hass) this._render();
     }
@@ -196,7 +202,7 @@
       this._look = look;
       this._render();
     }
-    getCardSize() { return 9; }
+    getCardSize() { return this._open && this._c.show_list ? 9 : 6; }
     getGridOptions() { return { columns: 12, min_columns: 6 }; }
     static getStubConfig() { return { entity: DEFAULT }; }
     static getConfigForm() {
@@ -211,7 +217,7 @@
           ] } } },
           { name: "font_size", selector: { number: { min: 70, max: 150, step: 5, mode: "slider", unit_of_measurement: "%" } } },
           { name: "max", selector: { number: { min: 1, max: 30, step: 1, mode: "slider" } } },
-          ...["show_map", "show_form", "show_cats", "show_list", "show_footer"].map((name) => ({ name, selector: { boolean: {} } })),
+          ...["show_map", "show_form", "show_cats", "show_list", "list_open", "show_footer"].map((name) => ({ name, selector: { boolean: {} } })),
         ],
         computeLabel: (x) => LABELS[x.name],
       };
@@ -246,11 +252,28 @@
       let rows = list.slice(0, this._c.max);
       const sel = list.find((i) => i.ip === this._sel);
       if (sel) rows = [sel, ...rows.filter((i) => i !== sel)].slice(0, Math.max(1, this._c.max));
-      if (this._c.show_list) for (const i of rows) card.append(this._row(i));
-      if (this._c.show_list && !list.length) card.append(el("div", { class: "msg" }, "Aucune adresse pour l'instant."));
+      // Liste repliée : seule l'adresse choisie ou tout juste vérifiée reste visible.
+      if (!this._open) rows = sel ? [sel] : [];
+      const focused = this._tog && this.shadowRoot.activeElement === this._tog;
+      if (this._c.show_list) {
+        const filtered = this._f && this._c.show_cats;
+        card.append(this._toggle(filtered ? `${CATS[this._f][0]} (${(a.categories || {})[this._f] || 0})` : `Adresses (${st.state})`));
+        for (const i of rows) card.append(this._row(i));
+      }
+      if (this._c.show_list && this._open && !list.length) card.append(el("div", { class: "msg" }, "Aucune adresse pour l'instant."));
       if (this._c.show_footer) card.append(el("div", { class: "src" }, "Données AbuseIPDB · position : centre du pays"));
       this.shadowRoot.replaceChildren(el("style", {}, CSS), card);
       if (typing && this._c.show_form) this._input.focus();
+      if (focused && this._c.show_list) this._tog.focus();
+    }
+
+    _toggle(label) {
+      const b = this._tog = el("button", { type: "button", class: "tog", "aria-expanded": String(!!this._open) });
+      const icon = svg("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" });
+      icon.append(svg("path", { d: "M6 9l6 6 6-6" }));
+      b.append(el("span", {}, label), el("span", { class: "act" }, this._open ? "Masquer" : "Afficher"), icon);
+      b.addEventListener("click", () => { this._open = !this._open; this._render(); });
+      return b;
     }
 
     _form() {
