@@ -1,6 +1,6 @@
 /* Carte AbuseIPDB Radar : carte du monde autonome, sans tuiles ni CDN. */
 (() => {
-  const CARD_VERSION = "1.2.0";
+  const CARD_VERSION = "1.2.1";
   const CATS = {
     malveillante: ["Malveillantes", "var(--c-malveillante)"],
     suspecte: ["Suspectes", "var(--c-suspecte)"],
