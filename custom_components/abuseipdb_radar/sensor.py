@@ -23,8 +23,7 @@ async def async_setup_entry(hass, entry, async_add_entities) -> None:
 class RadarSensor(CoordinatorEntity, SensorEntity):
     _attr_has_entity_name = True
     _attr_state_class = SensorStateClass.MEASUREMENT
-    # La liste change souvent : jamais enregistrée en base.
-    _unrecorded_attributes = frozenset({"ips", "categories"})
+    _unrecorded_attributes = frozenset({"maj", "categories"})
 
     def __init__(self, entry, key) -> None:
         super().__init__(entry.runtime_data)
@@ -45,6 +44,8 @@ class RadarSensor(CoordinatorEntity, SensorEntity):
     def extra_state_attributes(self):
         data = self.coordinator.data
         if self._key == "adresses":
-            return {"categories": data["categories"], "ips": data["ips"],
-                    "bannies": data["bannies"], "quota": data["quota"]}
+            # Lisible par tous les comptes : des nombres seulement, jamais les adresses.
+            # « maj » prévient la carte que la liste a changé (commande abuseipdb_radar/ips).
+            return {"categories": data["categories"], "bannies": data["bannies"],
+                    "quota": data["quota"], "maj": data["maj"]}
         return None

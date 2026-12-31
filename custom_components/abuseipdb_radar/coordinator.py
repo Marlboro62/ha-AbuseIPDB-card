@@ -100,6 +100,7 @@ class RadarCoordinator(DataUpdateCoordinator):
             "bannies": len(self._bans),
             "quota": self.client.remaining,
             "quota_total": self.client.limit,
+            "maj": dt_util.utcnow().isoformat(),
         }
 
     def _purge(self) -> None:

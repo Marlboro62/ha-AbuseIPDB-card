@@ -59,7 +59,7 @@ Une adresse inconnue a tenté de se connecter à votre Home Assistant : **est-el
 Sur [abuseipdb.com](https://www.abuseipdb.com/account/api), créez un compte puis une clé API. Le compte gratuit permet **1 000 vérifications par jour**.
 
 ### 2. Installer l'intégration
-**Avec le Marketplace (HACS)** : menu ⋮ → **Dépôts personnalisés** → ajoutez `https://github.com/Marlboro62/ha-AbuseIPDB-card`, catégorie **Intégration**. Installez **AbuseIPDB Radar**, puis redémarrez Home Assistant.
+**Avec le Marketplace (HACS)** : cherchez **AbuseIPDB Radar**, installez-la, puis redémarrez Home Assistant. Si elle n'apparaît pas encore : menu ⋮ → **Dépôts personnalisés** → `https://github.com/Marlboro62/ha-AbuseIPDB-card`, catégorie **Intégration**.
 
 **À la main** : copiez `custom_components/abuseipdb_radar` dans `config/custom_components/`, puis redémarrez.
 
@@ -115,7 +115,7 @@ max: 4
 
 | Entité | Rôle |
 |---|---|
-| `sensor.…_adresses` | Nombre d'adresses connues ; la liste est en attribut |
+| `sensor.…_adresses` | Nombre d'adresses connues, sans les adresses elles-mêmes |
 | `sensor.…_malveillantes` | Adresses malveillantes |
 | `sensor.…_suspectes` | Adresses suspectes |
 | `sensor.…_ip_bannies_par_ha` | Adresses présentes dans `ip_bans.yaml` |
@@ -133,9 +133,12 @@ response_variable: avis
 
 La réponse contient notamment `cat`, `score`, `pays`, `reseau` et `signalements`.
 
+Action réservée aux **administrateurs** ; les automatisations peuvent l'utiliser.
+
 ## Vie privée et quota
 
 - Les adresses vérifiées sont **envoyées à AbuseIPDB**. Les adresses locales ne le sont **jamais**.
+- La liste des adresses n'est visible que des **administrateurs**. Les autres comptes voient seulement les nombres : ni carte du monde, ni liste, ni champ de vérification.
 - La clé reste dans Home Assistant, jamais dans la carte.
 - Un verdict est gardé **24 h**, ou **7 jours** pour une adresse bannie.
 - Les vérifications automatiques sont plafonnées : **100 par jour** par défaut, `0` pour les désactiver.

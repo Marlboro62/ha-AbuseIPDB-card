@@ -6,7 +6,8 @@ import pytest
 from homeassistant.components import persistent_notification
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.data_entry_flow import FlowResultType
-from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
+from homeassistant.core import Context
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError, Unauthorized
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 URL = "https://api.abuseipdb.com/api/v2/check"
@@ -44,9 +45,17 @@ async def setup(hass):
     return entry
 
 
-async def check(hass, ip, **kw):
+async def check(hass, ip, context=None, **kw):
     return await hass.services.async_call(
-        "abuseipdb_radar", "check_ip", {"ip": ip, **kw}, blocking=True, return_response=True)
+        "abuseipdb_radar", "check_ip", {"ip": ip, **kw}, blocking=True, return_response=True, context=context)
+
+
+def ips(hass):
+    """Adresses gardées pour les administrateurs, et absentes des états."""
+    rows = hass.config_entries.async_entries("abuseipdb_radar")[0].runtime_data.data["ips"]
+    states = str([(s.state, dict(s.attributes)) for s in hass.states.async_all()])
+    assert not any(r["ip"] in states for r in rows)
+    return {r["ip"]: r for r in rows}
 
 
 async def login(hass, ip):
@@ -61,7 +70,7 @@ async def test_manual_check(hass, aioclient_mock, env):
     assert (await check(hass, "8.8.8.8"))["cat"] == "malveillante"
     await hass.async_block_till_done()
     state = hass.states.get("sensor.abuseipdb_radar_adresses")  # attendu par la carte
-    assert state.state == "1" and state.attributes["ips"][0]["pays"] == "CN"
+    assert state.state == "1" and ips(hass)["8.8.8.8"]["pays"] == "CN"
     assert hass.states.get("sensor.abuseipdb_radar_quota_restant").state == "998"
     _, _, _, headers = aioclient_mock.mock_calls[0]
     assert headers["Key"] == "cle-test"
@@ -95,7 +104,7 @@ async def test_failed_login_and_daily_limit(hass, aioclient_mock):
     for ip in ("8.8.8.8", "8.8.8.8", "8.8.4.4", "9.9.9.9"):
         await login(hass, ip)
     assert aioclient_mock.call_count == 2  # plafond de 2, doublon non renvoyé
-    rows = {r["ip"]: r for r in hass.states.get("sensor.abuseipdb_radar_adresses").attributes["ips"]}
+    rows = ips(hass)
     assert rows["8.8.8.8"]["tentatives"] == 2 and rows["8.8.8.8"]["cat"] == "suspecte"
     assert rows["9.9.9.9"]["cat"] == "non_verifiee"
 
@@ -110,8 +119,7 @@ async def test_banned_file(hass, aioclient_mock, bans):
     entry = await setup(hass)
     await hass.async_block_till_done(wait_background_tasks=True)
     assert aioclient_mock.call_count == 1  # l'adresse locale n'est pas envoyée
-    state = hass.states.get("sensor.abuseipdb_radar_adresses")
-    rows = {r["ip"]: r for r in state.attributes["ips"]}
+    rows = ips(hass)
     assert rows["8.8.8.8"]["banni"] and rows["8.8.8.8"]["cat"] == "malveillante"
     assert rows["192.168.1.2"]["locale"] and rows["192.168.1.2"]["cat"] == "non_verifiee"
     assert hass.states.get("sensor.abuseipdb_radar_ip_bannies_par_ha").state == "2"
@@ -215,3 +223,31 @@ async def test_flow_ok(hass, aioclient_mock):
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
     assert result["result"].state is ConfigEntryState.LOADED
+
+
+async def test_admin_only(hass, aioclient_mock, hass_admin_user, hass_read_only_user):
+    api(aioclient_mock)
+    await setup(hass)
+    with pytest.raises(Unauthorized):
+        await check(hass, "8.8.8.8", Context(user_id=hass_read_only_user.id))
+    assert aioclient_mock.call_count == 0
+    assert (await check(hass, "8.8.8.8", Context(user_id=hass_admin_user.id)))["score"] == 100
+
+
+async def test_list_admin_only(hass, aioclient_mock, hass_admin_user):
+    api(aioclient_mock)
+    entry = await setup(hass)
+    await login(hass, "8.8.8.8")
+    handler, schema = hass.data["websocket_api"]["abuseipdb_radar/ips"]
+    connection = Mock(user=hass_admin_user)
+    handler(hass, connection, {"id": 1, "type": "abuseipdb_radar/ips"})
+    (_, result), _ = connection.send_result.call_args
+    assert [r["ip"] for r in result["ips"]] == ["8.8.8.8"]
+    with pytest.raises(Unauthorized):
+        handler(hass, Mock(user=Mock(is_admin=False)), {"id": 2, "type": "abuseipdb_radar/ips"})
+    before = hass.states.get("sensor.abuseipdb_radar_adresses").attributes["maj"]
+    await login(hass, "8.8.8.8")  # mêmes nombres : la carte est quand même prévenue
+    assert hass.states.get("sensor.abuseipdb_radar_adresses").attributes["maj"] != before
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    handler(hass, connection, {"id": 3, "type": "abuseipdb_radar/ips"})
+    connection.send_error.assert_called_once()
