@@ -32,6 +32,7 @@
 <img src="custom_components/abuseipdb_radar/brand/icon@2x.png" alt="Icône AbuseIPDB Radar" width="128">
 
 [![Release](https://img.shields.io/github/v/release/Marlboro62/ha-AbuseIPDB-card)](https://github.com/Marlboro62/ha-AbuseIPDB-card/releases)
+[![Marketplace Default](https://img.shields.io/badge/Marketplace-Default-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
 [![Validation](https://github.com/Marlboro62/ha-AbuseIPDB-card/actions/workflows/validate.yml/badge.svg)](https://github.com/Marlboro62/ha-AbuseIPDB-card/actions/workflows/validate.yml)
 [![Licence](https://img.shields.io/github/license/Marlboro62/ha-AbuseIPDB-card)](LICENSE)
 
@@ -61,7 +62,7 @@ Sur [abuseipdb.com](https://www.abuseipdb.com/account/api), créez un compte pui
 ### 2. Installer l'intégration
 Il faut **Home Assistant 2025.6 ou plus récent**.
 
-**Avec le Marketplace (HACS)** : cherchez **AbuseIPDB Radar**, installez-la, puis redémarrez Home Assistant. Si elle n'apparaît pas encore : menu ⋮ → **Dépôts personnalisés** → `https://github.com/Marlboro62/ha-AbuseIPDB-card`, catégorie **Intégration**.
+**Avec le Marketplace** (appelé HACS avant Home Assistant 2026.11) : cherchez **AbuseIPDB Radar**, installez-la, puis redémarrez Home Assistant.
 
 **À la main** : copiez `custom_components/abuseipdb_radar` dans `config/custom_components/`, puis redémarrez.
 
