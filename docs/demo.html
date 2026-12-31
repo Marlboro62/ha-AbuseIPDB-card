@@ -37,6 +37,7 @@
     <button data-t="ha-clair">Home Assistant clair</button>
     <button data-c="1">Compact</button>
     <button data-g="1">Grands caractères</button>
+    <button data-u="1">Compte non administrateur</button>
   </div>
   <abuseipdb-radar-card id="carte"></abuseipdb-radar-card>
 </main>
@@ -65,7 +66,7 @@
   const JEUX = { jour: [ATTAQUE[0], ...BASE], attaque: [...ATTAQUE, ...BASE], vide: [] };
 
   const carte = document.getElementById("carte");
-  const etat = { s: "jour", t: "v2", c: false, g: false };
+  const etat = { s: "jour", t: "v2", c: false, g: false, u: false };
   let quota = 994;
   const ajouts = [];
 
@@ -75,9 +76,11 @@
     for (const i of ips) categories[i.cat] = (categories[i.cat] || 0) + 1;
     return {
       config: { latitude: 47, longitude: 2 },
+      user: { is_admin: !etat.u },
+      callWS: async () => ({ ips }),
       themes: { darkMode: !etat.t.endsWith("clair") },
       states: { "sensor.abuseipdb_radar_adresses": { state: String(ips.length), attributes: {
-        ips, categories, quota, bannies: ips.filter((i) => i.banni).length } } },
+        categories, quota, bannies: ips.filter((i) => i.banni).length } } },
       // Verdict inventé, calculé dans la page
       callService: async (d, s, { ip }) => {
         await new Promise((ok) => setTimeout(ok, 500));
@@ -108,9 +111,10 @@
     if (d.t) etat.t = d.t;
     if (d.c) etat.c = !etat.c;
     if (d.g) etat.g = !etat.g;
+    if (d.u) etat.u = !etat.u;
     document.querySelectorAll(".choix button").forEach((x) => {
       const y = x.dataset;
-      x.classList.toggle("on", y.s ? y.s === etat.s : y.t ? y.t === etat.t : y.c ? etat.c : etat.g);
+      x.classList.toggle("on", y.s ? y.s === etat.s : y.t ? y.t === etat.t : y.c ? etat.c : y.u ? etat.u : etat.g);
     });
     appliquer();
   }));

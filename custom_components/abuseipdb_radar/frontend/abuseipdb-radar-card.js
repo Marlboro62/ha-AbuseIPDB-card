@@ -1,6 +1,6 @@
 /* Carte AbuseIPDB Radar : carte du monde autonome, sans tuiles ni CDN. */
 (() => {
-  const CARD_VERSION = "1.1.0";
+  const CARD_VERSION = "1.2.0";
   const CATS = {
     malveillante: ["Malveillantes", "var(--c-malveillante)"],
     suspecte: ["Suspectes", "var(--c-suspecte)"],
@@ -198,8 +198,25 @@
       const st = hass.states[this._c.entity];
       const look = themeClass(this._c.theme, hass);
       if (st === this._last && look === this._look && this._drawn) return;
+      const changed = st !== this._last || !this._drawn;
       this._last = st;
       this._look = look;
+      this._render();
+      if (changed && st && this._admin()) this._load();
+    }
+    // Les adresses ne sont données qu'aux administrateurs ; les autres comptes voient les nombres.
+    _admin() { return !!(this._hass.user && this._hass.user.is_admin); }
+    async _load() {
+      const n = this._asked = (this._asked || 0) + 1;
+      try {
+        const res = await this._hass.callWS({ type: "abuseipdb_radar/ips" });
+        if (n !== this._asked) return;
+        this._ips = res.ips;
+        this._ipsErr = null;
+      } catch (x) {
+        if (n !== this._asked) return;
+        this._ipsErr = (x && x.message) || "Liste des adresses indisponible.";
+      }
       this._render();
     }
     getCardSize() { return this._open && this._c.show_list ? 9 : 6; }
@@ -242,12 +259,21 @@
         return;
       }
       const a = st.attributes;
-      const all = (a.ips || []).filter((i) => CATS[i.cat]);
+      const admin = this._admin();
+      const all = ((admin && this._ips) || []).filter((i) => CATS[i.cat]);
       const list = this._f && this._c.show_cats ? all.filter((i) => i.cat === this._f) : all;
       head.append(el("div", { class: "sum" }, `${st.state} IP` + (a.bannies ? ` · ${a.bannies} bannie${a.bannies > 1 ? "s" : ""}` : "") + (a.quota != null ? ` · quota ${a.quota}` : "")));
-      if (this._c.show_map) card.append(this._map(list));
-      if (this._c.show_form) card.append(this._form());
+      if (admin && this._c.show_map) card.append(this._map(list));
+      if (admin && this._c.show_form) card.append(this._form());
       if (this._c.show_cats) card.append(this._cats(a.categories || {}));
+
+      if (!admin) {
+        card.append(el("div", { class: "msg" }, "Les adresses sont réservées aux administrateurs."));
+        if (this._c.show_footer) card.append(el("div", { class: "src" }, "Données AbuseIPDB"));
+        this.shadowRoot.replaceChildren(el("style", {}, CSS), card);
+        return;
+      }
+      if (this._ipsErr) card.append(el("div", { class: "err", role: "alert" }, this._ipsErr));
 
       let rows = list.slice(0, this._c.max);
       const sel = list.find((i) => i.ip === this._sel);
@@ -260,7 +286,7 @@
         card.append(this._toggle(filtered ? `${CATS[this._f][0]} (${(a.categories || {})[this._f] || 0})` : `Adresses (${st.state})`));
         for (const i of rows) card.append(this._row(i));
       }
-      if (this._c.show_list && this._open && !list.length) card.append(el("div", { class: "msg" }, "Aucune adresse pour l'instant."));
+      if (this._c.show_list && this._open && !list.length && this._ips) card.append(el("div", { class: "msg" }, "Aucune adresse pour l'instant."));
       if (this._c.show_footer) card.append(el("div", { class: "src" }, "Données AbuseIPDB · position : centre du pays"));
       this.shadowRoot.replaceChildren(el("style", {}, CSS), card);
       if (typing && this._c.show_form) this._input.focus();
