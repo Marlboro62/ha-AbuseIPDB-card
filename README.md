@@ -59,6 +59,8 @@ Une adresse inconnue a tenté de se connecter à votre Home Assistant : **est-el
 Sur [abuseipdb.com](https://www.abuseipdb.com/account/api), créez un compte puis une clé API. Le compte gratuit permet **1 000 vérifications par jour**.
 
 ### 2. Installer l'intégration
+Il faut **Home Assistant 2025.6 ou plus récent**.
+
 **Avec le Marketplace (HACS)** : cherchez **AbuseIPDB Radar**, installez-la, puis redémarrez Home Assistant. Si elle n'apparaît pas encore : menu ⋮ → **Dépôts personnalisés** → `https://github.com/Marlboro62/ha-AbuseIPDB-card`, catégorie **Intégration**.
 
 **À la main** : copiez `custom_components/abuseipdb_radar` dans `config/custom_components/`, puis redémarrez.
